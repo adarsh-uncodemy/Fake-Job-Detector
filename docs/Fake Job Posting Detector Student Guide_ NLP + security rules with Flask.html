@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fake Job Posting Detector Student Guide: NLP + security rules with Flask</title>
+<meta name="description" content="Step-by-step student guide to build a Fake Job Posting Detector with Python, TF-IDF, Logistic Regression, scam rules, Flask and a Chrome extension.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#ff5421;--primary-light:#ff6b3d;--soft:#fff5f0;--alt:#f8f9fc;--bg:#fff;--card:#fff;--ink:#0b1220;--bd:#16213d;--shadow:#0b1220;--mut:#6b7686;--body:#3f5170;--line:#e9ebf1;--navy:#0d1b3e;--good:#1fa40d;--ok:#e08a00;--bad:#d64545;--code:#10172e;--hl:#ffc9a8;--hl2:#fff0a8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101010;--alt:#161616;--card:#1a1a1a;--ink:#f3f5fa;--bd:#3a3a3a;--shadow:#000;--mut:#aeb8cc;--body:#c9d1e3;--line:#2a2a2a;--soft:#2a1a14;--hl:#7a3a1f;--hl2:#6b5a14}}
+:root[data-theme="dark"]{--bg:#101010;--alt:#161616;--card:#1a1a1a;--ink:#f3f5fa;--bd:#3a3a3a;--shadow:#000;--mut:#aeb8cc;--body:#c9d1e3;--line:#2a2a2a;--soft:#2a1a14;--hl:#7a3a1f;--hl2:#6b5a14}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Plus Jakarta Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:Sora,sans-serif;line-height:1.15;margin:0;color:var(--ink)}
+code,pre{font-family:"JetBrains Mono",Consolas,monospace}
+p{margin:0 0 12px;color:var(--body)}a{color:var(--primary)}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.top{background:var(--navy);color:#fff;padding:12px 24px;font:800 18px Sora}.top span{color:var(--primary)}.top small{font:500 13px "Plus Jakarta Sans";color:#aeb8cc;margin-left:12px}
+.top{display:flex;align-items:center;flex-wrap:wrap}
+.gh{margin-left:auto;padding:6px 16px;border-radius:999px;background:var(--primary);color:#fff;text-decoration:none;font:700 13px "Plus Jakarta Sans";box-shadow:3px 3px 0 #000}.gh:hover{background:var(--primary-light)}
+.ghb{display:inline-block;margin-top:6px;padding:10px 22px;border-radius:999px;background:var(--primary);color:#fff;text-decoration:none;font-weight:700;box-shadow:4px 4px 0 var(--shadow)}.ghb:hover{background:var(--primary-light)}
+.hero{background:var(--alt);padding:46px 22px 40px;border-bottom:2px solid var(--line)}
+.hero-in{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center}
+.hero h1{font-size:clamp(30px,5vw,48px);margin-bottom:14px}.hero h1 em{font-style:normal;color:var(--primary)}
+.lead{font-size:17px}
+.post{background:var(--card);border:2px solid var(--bd);border-radius:14px;box-shadow:6px 6px 0 var(--shadow);padding:18px;font-size:14.5px;line-height:1.9;color:var(--body)}
+.post b.t{display:block;font-family:Sora;color:var(--ink);margin-bottom:4px}
+mark{background:var(--hl);color:var(--ink);border-bottom:2px solid var(--primary);border-radius:4px;padding:1px 3px;cursor:help}mark.m{background:var(--hl2);border:0}
+.verdict{margin-top:12px;display:flex;align-items:center;gap:12px;font-weight:700;color:var(--ink)}.verdict i{font:800 22px Sora;color:var(--bad);font-style:normal}
+.index{max-width:1100px;margin:28px auto 0;padding:0 22px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.index a{text-decoration:none;background:var(--card);border:2px solid var(--bd);border-radius:12px;padding:10px 14px;color:var(--ink);font-weight:700;font-size:14px;box-shadow:3px 3px 0 var(--shadow)}
+.index a:hover{border-color:var(--primary);color:var(--primary)}.index small{display:block;color:var(--mut);font-weight:500;font-size:12px}
+.layout{max-width:1100px;margin:0 auto;padding:10px 22px 0;display:grid;grid-template-columns:1fr 210px;gap:40px}
+.rail{position:sticky;top:20px;align-self:start;padding-top:36px;font-size:13.5px}
+.rail b{display:block;margin-bottom:6px;font:700 12px "Plus Jakarta Sans";letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
+.rail a{display:block;padding:4px 0 4px 12px;color:var(--body);text-decoration:none;border-left:3px solid var(--line)}
+.rail a:hover{color:var(--primary)}.rail a.on{border-color:var(--primary);color:var(--primary);font-weight:700}
+section{padding:46px 0 10px;border-bottom:1px solid var(--line)}section:last-child{border:0}
+.n{font:800 13px Sora;color:var(--primary);letter-spacing:.1em}
+h2{font-size:clamp(23px,3.4vw,30px);margin:2px 0 12px}h3{font-size:17px;margin:20px 0 6px}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:14px;box-shadow:5px 5px 0 var(--shadow);padding:18px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.flow{display:flex;overflow-x:auto;padding:6px 6px 12px;margin-top:16px}
+.flow div{flex:1;min-width:120px;background:var(--card);border:2px solid var(--bd);padding:11px 14px 11px 24px;font-weight:700;font-size:13.5px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%,12px 50%)}
+.flow div:first-child{padding-left:14px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%)}
+.flow small{display:block;font-weight:500;color:var(--mut);font-size:11.5px}
+pre.code,pre.cmd{background:var(--code);color:#e6ecff;border-radius:10px;padding:14px;font-size:13px;overflow:auto;margin:10px 0;line-height:1.6;position:relative}
+pre.cmd{cursor:copy}pre.cmd.copied::after{content:"Copied";position:absolute;right:10px;top:8px;color:#7be0c3;font-size:12px}
+.k{color:#ffb27a}.s{color:#8fd3ff}.c{color:#8a97c9}
+.file{display:inline-block;background:var(--soft);color:var(--primary);border-radius:6px;padding:0 8px;font:600 13px "JetBrains Mono"}
+.steps{list-style:none;margin:20px 0 0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px 16px 6px 58px;margin-bottom:12px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:30px;height:30px;border-radius:8px;background:var(--primary);color:#fff;display:grid;place-items:center;font:800 15px Sora}
+.tw{overflow-x:auto;border:2px solid var(--line);border-radius:12px;background:var(--card);margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:460px}
+th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;color:var(--body)}
+th{background:var(--soft);color:var(--ink)}td:first-child{font:600 12.5px "JetBrains Mono";color:var(--primary)}
+.hard{display:inline-block;background:var(--bad);color:#fff;border-radius:999px;padding:0 8px;font:700 11px "Plus Jakarta Sans"}
+.warn{background:var(--soft);border-left:6px solid var(--primary);border-radius:10px;padding:12px 16px;margin:14px 0}.warn p{margin:0}
+.try textarea{width:100%;min-height:130px;border:2px solid var(--bd);border-radius:10px;padding:10px;font:13px/1.6 "JetBrains Mono",monospace;background:var(--card);color:var(--ink);resize:vertical}
+.btn{display:inline-block;padding:9px 18px;border:2px solid var(--bd);border-radius:999px;font:700 14px "Plus Jakarta Sans";background:var(--card);color:var(--ink);cursor:pointer;margin:10px 8px 0 0}
+.btn.pri{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:3px 3px 0 var(--shadow)}.btn.pri:hover{background:var(--primary-light)}
+.big{font:800 40px Sora;line-height:1}.good{color:var(--good)}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.out{margin-top:14px}.out ul{margin:8px 0 0;padding-left:18px;color:var(--body)}
+.hlout{white-space:pre-wrap;word-break:break-word;line-height:1.9;font-size:14px;color:var(--body);margin-top:10px}
+.sl{display:grid;gap:2px;margin-bottom:10px}.sl label{display:flex;justify-content:space-between;font-weight:700;font-size:14px;color:var(--ink)}.sl output{font-family:"JetBrains Mono";color:var(--primary)}.sl input[type=range]{width:100%;accent-color:var(--primary)}
+details{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:10px}
+summary{font-weight:700;cursor:pointer;color:var(--ink)}details p{margin:8px 0 0}
+.chk{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.chk label{display:flex;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:11px 14px;cursor:pointer;color:var(--body)}
+.chk input{margin-top:5px;accent-color:var(--primary);width:18px;height:18px}.chk input:checked+span{text-decoration:line-through;opacity:.6}
+footer{padding:30px 22px;text-align:center;color:var(--mut)}
+@media(max-width:900px){.hero-in,.g2{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.rail{display:none}.index{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="top">Fake<span>Job</span>&nbsp;Detector<small>Student guide</small><a class="gh" href="https://github.com/Bhawni-jha/fake-job-testing" target="_blank" rel="noopener">GitHub</a></div>
+
+<div class="hero"><div class="hero-in">
+  <div>
+    <h1>Teach a program to spot a <em>fake job offer</em></h1>
+    <p class="lead">You paste a job description. The app gives a Real / Suspicious / Likely fake score and highlights the red flags. It mixes machine learning (NLP) with scam rules, and is built with Python, scikit-learn and Flask.</p>
+    <a class="ghb" href="https://github.com/Bhawni-jha/fake-job-testing" target="_blank" rel="noopener">View source on GitHub</a>
+  </div>
+  <div class="post" aria-label="Example of a highlighted job post">
+    <b class="t">Data Entry Executive</b>
+    <mark title="Pressure and urgency: scammers rush you">URGENT HIRING</mark>! Work from home and <mark title="Unrealistic pay">earn $500 per day</mark>. <mark title="Hiring without an interview">No interview</mark>. To confirm your seat pay a <mark title="Asks for money upfront">refundable registration fee</mark> and send your documents on <mark title="Moves you to WhatsApp / Telegram">WhatsApp</mark> or to <mark title="Free personal email">hr.jobs@gmail.com</mark>.
+    <div class="verdict"><i>92</i> Likely fake <span style="font-weight:500;color:var(--mut)">(rules only, hover the highlights)</span></div>
+  </div>
+</div></div>
+
+<nav class="index" aria-label="Guide chapters">
+  <a href="#overview"><small>01</small>Overview</a><a href="#flow"><small>02</small>How it works</a><a href="#data"><small>03</small>Dataset</a><a href="#setup"><small>04</small>Setup</a>
+  <a href="#build"><small>05</small>Build steps</a><a href="#ideas"><small>06</small>Core ideas</a><a href="#rules"><small>07</small>Scam rules</a><a href="#extension"><small>08</small>API + extension</a>
+  <a href="#try"><small>09</small>Try it live</a><a href="#safety"><small>10</small>Safety</a><a href="#viva"><small>11</small>Viva Q&amp;A</a><a href="#next"><small>12</small>Next steps</a>
+</nav>
+
+<div class="layout">
+<main>
+<section id="overview">
+  <div class="n">01</div><h2>Why this project matters</h2>
+  <p>When job searches rise, fake job scams rise too, especially for remote jobs. This project joins two areas that employers like: <b>machine learning</b> (NLP text classification) and <b>security</b> (spotting fraud patterns).</p>
+  <div class="g2">
+    <div class="card"><h3 style="margin-top:0">You will build</h3><p>A Flask web app and a Chrome extension that score any job description and highlight the red-flag words.</p></div>
+    <div class="card"><h3 style="margin-top:0">You will learn</h3><p>Text cleaning, TF-IDF, Logistic Regression, imbalanced data, precision and recall, regex rules, REST APIs, Manifest V3.</p></div>
+  </div>
+</section>
+
+<section id="flow">
+  <div class="n">02</div><h2>How one posting is scored</h2>
+  <div class="flow" role="list">
+    <div role="listitem">Clean text<small>features.py</small></div><div role="listitem">TF-IDF + model<small>probability</small></div><div role="listitem">Scam rules<small>rules.py</small></div><div role="listitem">Blend<small>60% / 40%</small></div><div role="listitem">Highlight<small>segments</small></div>
+  </div>
+<pre class="code">fakejob/
+├─ train.py             <span class="c">train and evaluate the model</span>
+├─ app.py               <span class="c">Flask API + page</span>
+├─ detector/            features.py  rules.py  analyze.py
+├─ templates/  static/  <span class="c">web UI</span>
+├─ extension/           <span class="c">Chrome extension</span>
+└─ tests/</pre>
+  <p>Why two methods? The model learns patterns from thousands of examples but misses brand-new tricks. Rules catch well-known scams instantly and explain why. Together they are stronger than either one.</p>
+</section>
+
+<section id="data">
+  <div class="n">03</div><h2>The dataset</h2>
+  <p>The Kaggle dataset <b>Real / Fake Job Posting Prediction</b> (<code>fake_job_postings.csv</code>) has about 17.9k job posts. Roughly <b>5% are fraudulent</b>. The columns we use as text are <code>title</code>, <code>company_profile</code>, <code>description</code>, <code>requirements</code> and <code>benefits</code>. The label is <code>fraudulent</code> (0 real, 1 fake).</p>
+  <h3>The imbalance trap</h3>
+  <p>Imagine 1,000 postings with 50 fake. A useless model that says “real” every time:</p>
+  <div class="tw"><table><thead><tr><th>Metric</th><th>Value</th><th>Meaning</th></tr></thead><tbody>
+    <tr><td>Accuracy</td><td>95%</td><td>950 of 1,000 correct. Looks great</td></tr>
+    <tr><td>Recall (fake)</td><td>0%</td><td>It caught none of the 50 fake posts</td></tr>
+  </tbody></table></div>
+  <p>That is why we report <b>precision</b>, <b>recall</b>, <b>F1</b> and <b>PR-AUC</b> for the fake class instead of accuracy.</p>
+</section>
+
+<section id="setup">
+  <div class="n">04</div><h2>Run the finished project first</h2>
+<pre class="cmd" tabindex="0">python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt</pre>
+<pre class="cmd" tabindex="0">kaggle datasets download -d shivamb/real-or-fake-fake-jobposting-prediction --unzip -p data
+python train.py
+python app.py</pre>
+  <p>Open <code>http://127.0.0.1:5000</code>. No Kaggle account yet? Run <code>python make_sample_data.py &amp;&amp; python train.py --demo</code>. That trains on easy synthetic data, so its scores are meaningless, but it lets you test the app. Without any model the app runs in <b>rules-only</b> mode and tells you so.</p>
+</section>
+
+<section id="build">
+  <div class="n">05</div><h2>Build it in eight steps</h2>
+  <ol class="steps">
+    <li><h3 style="margin-top:0">Project skeleton</h3><p>Create the folders above, a virtual environment and <span class="file">requirements.txt</span> (flask, scikit-learn, pandas, numpy, joblib).</p></li>
+    <li><h3 style="margin-top:0">Clean the text</h3><p><span class="file">features.py</span>: strip HTML, and replace emails, links and phone numbers with tokens (<code>emailtoken</code>, <code>urltoken</code>, <code>phonetoken</code>). The Kaggle data hides these as <code>#EMAIL_xxx#</code>, so the same function maps them to the same tokens. Training and prediction must clean text identically.</p></li>
+    <li><h3 style="margin-top:0">Write the scam rules</h3><p><span class="file">rules.py</span>: a list of rules with a regex, a weight and an explanation. Return the score, the flags and the match positions (for highlighting).</p></li>
+    <li><h3 style="margin-top:0">Train the model</h3><p><span class="file">train.py</span>: split 70/15/15 (train, validation, test), fit TF-IDF and Logistic Regression, choose the decision threshold on the validation set, then report on the test set once.</p></li>
+    <li><h3 style="margin-top:0">Blend model and rules</h3><p><span class="file">analyze.py</span>: final = 0.6 × model score + 0.4 × rules score. If a hard rule fires, final is at least 0.70. Convert to 0-100 and a verdict.</p></li>
+    <li><h3 style="margin-top:0">Build the Flask API</h3><p><span class="file">app.py</span>: <code>POST /api/analyze</code> with validation (40+ characters, 200 KB max) and a small per-IP rate limit.</p></li>
+    <li><h3 style="margin-top:0">Build the web page</h3><p>Textarea, score gauge, flag list and highlighted text. Insert user text with <code>textContent</code> only (see Safety).</p></li>
+    <li><h3 style="margin-top:0">Test and add the extension</h3><p>Run <code>python -m unittest discover -s tests -t .</code>, then load <code>extension/</code> in Chrome.</p></li>
+  </ol>
+</section>
+
+<section id="ideas">
+  <div class="n">06</div><h2>The core ideas explained</h2>
+  <h3>TF-IDF in one minute</h3>
+  <p>TF-IDF turns text into numbers. A word gets a high value when it appears often in this posting (term frequency) but rarely across all postings (inverse document frequency). “registration fee” is rare in real posts, so it carries a lot of weight. We use single words and pairs of words (<code>ngram_range=(1, 2)</code>).</p>
+  <h3>Logistic Regression and explainability</h3>
+  <p>Each word or pair gets a coefficient. Positive means “pushes toward fake”. The score of a posting is the sum of (TF-IDF value × coefficient). That is how the app finds the <b>yellow highlighted words</b>: the largest positive contributions in your text.</p>
+  <h3>Choosing the threshold</h3>
+  <p>The default 0.5 is wrong for imbalanced data. We pick the threshold that gives the best F1 on the <b>validation</b> set, never on the test set (that would be cheating). Then we map it to 0.5 so the model and rules share one scale:</p>
+<pre class="code">score = p / (2 * thr)                         <span class="c"># if p &lt; thr</span>
+score = 0.5 + 0.5 * (p - thr) / (1 - thr)     <span class="c"># if p &gt;= thr</span></pre>
+  <p>Example with <code>thr = 0.4</code>: p = 0.2 gives 0.25, and p = 0.7 gives 0.75.</p>
+  <h3>Combining rule weights (noisy-or)</h3>
+<pre class="code">rules_score = 1 - (1 - w1) * (1 - w2) * (1 - w3) ...</pre>
+  <p>Two flags with weights 0.55 and 0.30 give <code>1 - 0.45 × 0.70 = 0.685</code>. More flags raise the score, but it never passes 1.</p>
+</section>
+
+<section id="rules">
+  <div class="n">07</div><h2>The scam rules</h2>
+  <div class="tw"><table><thead><tr><th>Rule</th><th>Catches</th><th>Weight</th></tr></thead><tbody>
+    <tr><td>upfront_fee</td><td>Registration, training or security fee; buying a kit <span class="hard">hard</span></td><td>0.55</td></tr>
+    <tr><td>sensitive_info</td><td>Send bank details, Aadhaar, SSN, OTP <span class="hard">hard</span></td><td>0.45</td></tr>
+    <tr><td>crypto_wire</td><td>Bitcoin, wire transfer, gift cards, cheque deposit</td><td>0.35</td></tr>
+    <tr><td>personal_email</td><td>gmail, yahoo, outlook contact address</td><td>0.30</td></tr>
+    <tr><td>chat_contact</td><td>WhatsApp, Telegram, WeChat</td><td>0.30</td></tr>
+    <tr><td>no_interview</td><td>“No interview”, “instant joining”</td><td>0.30</td></tr>
+    <tr><td>unrealistic_pay</td><td>“Earn $500 per day”, guaranteed income</td><td>0.30</td></tr>
+    <tr><td>easy_work</td><td>Copy-paste, form filling, like-and-share</td><td>0.25</td></tr>
+    <tr><td>urgency</td><td>“Urgent”, “limited vacancies”, “apply now”</td><td>0.20</td></tr>
+    <tr><td>short_url</td><td>bit.ly, tinyurl links</td><td>0.15</td></tr>
+    <tr><td>no_experience, too_short, all_caps</td><td>Weak signals on their own</td><td>0.12</td></tr>
+    <tr><td>excess_exclaim</td><td>“!!” or more</td><td>0.10</td></tr>
+  </tbody></table></div>
+  <p>Hard rules mean money or private data is requested. They set a floor of 70 for the final score, because no genuine employer needs these before an offer.</p>
+</section>
+
+<section id="extension">
+  <div class="n">08</div><h2>API and Chrome extension</h2>
+<pre class="code">POST /api/analyze
+{ "text": "URGENT HIRING!!! ..." }
+
+→ { "score": 92, "level": "fake", "verdict": "Likely fake",
+    "flags": [...], "segments": [{ "text": "...", "flag": null }, ...], "tips": [...] }</pre>
+  <p><code>segments</code> splits the text into plain and highlighted pieces, so the page never has to build HTML from user text.</p>
+  <h3>Manifest V3 in short</h3>
+  <ul>
+    <li><span class="file">manifest.json</span> declares the popup, the permissions <code>activeTab</code> and <code>scripting</code>, and <code>host_permissions</code> for your Flask URL.</li>
+    <li><span class="file">popup.js</span> uses <code>chrome.scripting.executeScript</code> to read the selected text of the current tab, then calls <code>/api/analyze</code>.</li>
+    <li>To use it: <code>chrome://extensions</code>, Developer mode, Load unpacked, choose the <code>extension/</code> folder. Keep <code>python app.py</code> running.</li>
+  </ul>
+</section>
+
+<section id="try">
+  <div class="n">09</div><h2>Try it live</h2>
+  <h3>A. Rule engine (browser copy of rules.py)</h3>
+  <div class="card try">
+    <label for="inp" style="font-weight:700">Paste a job description</label>
+    <textarea id="inp" placeholder="Paste text, or use the sample buttons"></textarea>
+    <button class="btn pri" id="go">Analyze</button><button class="btn" id="sf">Fake sample</button><button class="btn" id="sr">Real sample</button>
+    <div class="out" id="res" aria-live="polite"></div>
+  </div>
+  <p style="margin-top:8px;font-size:13.5px">This shows the rules half only. The real app also adds the trained model.</p>
+
+  <h3>B. Blend explorer (analyze.py)</h3>
+  <div class="card">
+    <div class="sl"><label for="p">Model probability<output id="po">40</output></label><input id="p" type="range" min="0" max="100" value="40"></div>
+    <div class="sl"><label for="t">Validation threshold<output id="to">40</output></label><input id="t" type="range" min="5" max="95" value="40"></div>
+    <div class="sl"><label for="r">Rules score<output id="ro">0</output></label><input id="r" type="range" min="0" max="100" value="0"></div>
+    <label style="display:flex;gap:8px;font-weight:600;color:var(--ink)"><input type="checkbox" id="h" style="accent-color:var(--primary);width:18px;height:18px"> A hard rule fired</label>
+    <p style="margin-top:12px" id="bl"></p>
+  </div>
+</section>
+
+<section id="safety">
+  <div class="n">10</div><h2>Safety, privacy and honesty</h2>
+  <ul>
+    <li><b>XSS:</b> job text can contain <code>&lt;script&gt;</code>. The API returns it as data and the page inserts it with <code>textContent</code> and <code>createTextNode</code>, never <code>innerHTML</code>.</li>
+    <li><b>Abuse limits:</b> 200 KB request size, 20,000 characters analysed, 30 requests per minute per IP.</li>
+    <li><b>Privacy:</b> pasted text is not stored. Use HTTPS if you deploy it.</li>
+    <li><b>False alarms hurt:</b> a real company flagged as fake is a real harm. The tool gives a warning, not proof, and shows <i>why</i> so people can judge.</li>
+    <li><b>Data limits:</b> the Kaggle data is English, mostly US and a few years old. New scam styles can slip through.</li>
+  </ul>
+  <div class="warn"><p><b>Never trust demo metrics.</b> <code>--demo</code> trains on easy synthetic data and shows perfect scores. Only the Kaggle run gives meaningful numbers.</p></div>
+</section>
+
+<section id="viva">
+  <div class="n">11</div><h2>Viva questions with answers</h2>
+  <details><summary>Why is accuracy a bad metric here?</summary><p>Only about 5% of posts are fake, so a model that always says “real” gets about 95% accuracy and catches no scams. Precision, recall, F1 and PR-AUC for the fake class show the real quality.</p></details>
+  <details><summary>Why TF-IDF and Logistic Regression instead of BERT?</summary><p>It is fast, needs no GPU and is explainable: coefficients show which words push toward fake, which powers the highlights. BERT may find subtle fakes better but is heavier and harder to explain.</p></details>
+  <details><summary>Why choose the threshold on validation, not test data?</summary><p>If you tune on the test set, the test score becomes optimistic because the model setup has seen it. The test set is used once at the end.</p></details>
+  <details><summary>Why add rules when you have a model?</summary><p>Rules catch known scams instantly, work even with no training data, give clear reasons and cover new patterns such as WhatsApp hiring or Aadhaar requests that may be rare in old data.</p></details>
+  <details><summary>What is the noisy-or formula?</summary><p><code>1 - (1 - w1)(1 - w2)...</code> It combines independent warnings: each one raises the score and the result stays between 0 and 1.</p></details>
+  <details><summary>How can this tool be wrong?</summary><p>It can miss new scam styles, flag an honest but badly written post, and it inherits biases of the dataset. That is why it shows reasons and says to verify the company yourself.</p></details>
+</section>
+
+<section id="next">
+  <div class="n">12</div><h2>Checklist and next steps</h2>
+  <p>Ticks are kept only while this page is open.</p>
+  <ul class="chk">
+    <li><label><input type="checkbox"><span>Download the Kaggle dataset and run <code>python train.py</code></span></label></li>
+    <li><label><input type="checkbox"><span>Read the metrics and explain recall and precision for the fake class</span></label></li>
+    <li><label><input type="checkbox"><span>Open <code>metrics.json</code> and look at <code>top_fake_terms</code>. Do they make sense?</span></label></li>
+    <li><label><input type="checkbox"><span>Add two new rules of your own (for example “security deposit for laptop”)</span></label></li>
+    <li><label><input type="checkbox"><span>Test 5 real postings from job sites and note any false alarms</span></label></li>
+    <li><label><input type="checkbox"><span>Load the Chrome extension and check a live job page</span></label></li>
+    <li><label><input type="checkbox"><span>Try <code>--tune</code> and compare PR-AUC for different C values</span></label></li>
+    <li><label><input type="checkbox"><span>Upgrade: fine-tune DistilBERT and compare with TF-IDF</span></label></li>
+  </ul>
+</section>
+</main>
+<aside class="rail" aria-label="On this page"><b>On this page</b>
+  <a href="#overview">Overview</a><a href="#flow">How it works</a><a href="#data">Dataset</a><a href="#setup">Setup</a><a href="#build">Build steps</a><a href="#ideas">Core ideas</a><a href="#rules">Scam rules</a><a href="#extension">API + extension</a><a href="#try">Try it live</a><a href="#safety">Safety</a><a href="#viva">Viva Q&amp;A</a><a href="#next">Next steps</a>
+</aside>
+</div>
+<footer>Fake Job Posting Detector student guide · Python, NLP and Flask · <a href="https://github.com/Bhawni-jha/fake-job-testing" target="_blank" rel="noopener">Source code on GitHub</a></footer>
+
+<script>
+(function(){
+  function R(id,label,w,hard,re){return{id:id,label:label,w:w,hard:hard,re:new RegExp(re,"gi")}}
+  var RULES=[
+    R("upfront_fee","Asks for money upfront",.55,1,"\\b(?:registration|processing|training|security|application|joining|admin|verification|refundable|onboarding)\\s+(?:fees?|deposits?|charges?|amount)\\b|\\b(?:pay|deposit|transfer|send)\\b[^.\\n]{0,40}\\b(?:fees?|deposit|charges?)\\b|\\b(?:buy|purchase)\\b[^.\\n]{0,40}\\b(?:equipment|laptop|kit|software|starter)\\b"),
+    R("sensitive_info","Asks for bank or ID details",.45,1,"\\b(?:send|share|provide|submit|give|email|whatsapp)\\b[^.\\n]{0,50}\\b(?:bank|account\\s+number|credit\\s+card|ssn|social\\s+security|aadhaa?r|pan\\s+card|passport|otp|cvv|pin)\\b|\\b(?:otp|cvv|upi\\s+pin)\\b"),
+    R("crypto_wire","Crypto, wire or gift cards",.35,0,"\\b(?:bitcoin|crypto(?:currency)?\\s+wallet|wire\\s+transfer|western\\s+union|moneygram|gift\\s+cards?|cashier'?s\\s+che(?:ck|que)|deposit\\s+the\\s+che(?:ck|que))\\b"),
+    R("personal_email","Free personal email",.30,0,"[\\w.+-]+@(?:gmail|yahoo|ymail|outlook|hotmail|rediffmail|aol|proton(?:mail)?)\\.(?:com|in|me)\\b"),
+    R("chat_contact","WhatsApp / Telegram contact",.30,0,"\\b(?:whats\\s?app|telegram|wechat|hangouts)\\b|\\bsignal\\s+app\\b"),
+    R("no_interview","Hiring without an interview",.30,0,"\\bno\\s+interview\\b|\\bwithout\\s+(?:an?\\s+)?interview\\b|\\b(?:instant(?:ly)?|direct(?:ly)?)\\s+(?:hired|selected|joining|offer)\\b"),
+    R("unrealistic_pay","Unrealistic or guaranteed pay",.30,0,"\\bearn\\b[^.\\n]{0,25}(?:\\$|₹|rs\\.?|inr|usd)\\s?[\\d,]+\\s*k?\\s*(?:per|a|/)\\s*(?:day|week|hour)|(?:\\$|₹|rs\\.?)\\s?[\\d,]{4,}\\s*(?:per|a|/)\\s*(?:day|daily)|\\b(?:guaranteed\\s+(?:income|salary|earning)s?|unlimited\\s+earnings?|easy\\s+money|get\\s+rich)\\b"),
+    R("easy_work","Typical scam easy work",.25,0,"\\b(?:copy[\\s-]?paste|form\\s+filling|typing\\s+jobs?|captcha|like\\s+(?:and|&)\\s+share|ad\\s+posting)\\b"),
+    R("urgency","Pressure and urgency",.20,0,"\\b(?:urgent(?:ly)?|immediate(?:ly)?\\s+(?:joining|hiring|start)|limited\\s+(?:seats|positions|vacancies)|apply\\s+(?:now|today|immediately)|hurry|act\\s+fast)\\b"),
+    R("short_url","Shortened link",.15,0,"\\b(?:bit\\.ly|tinyurl\\.com|goo\\.gl|cutt\\.ly|rb\\.gy|is\\.gd|t\\.co)/\\S+"),
+    R("no_experience","No experience needed",.12,0,"\\bno\\s+(?:prior\\s+)?(?:experience|skills?|qualification)s?\\s+(?:needed|required|necessary)\\b"),
+    R("excess_exclaim","Too many exclamation marks",.10,0,"!{2,}")
+  ];
+  var FAKE="URGENT HIRING!!! Work From Home Data Entry Executive\nEarn $500 per day with simple copy paste and form filling jobs. No experience needed. No interview, instant joining!\nTo confirm your seat pay a refundable registration fee of Rs 1500. Limited vacancies, apply now.\nSend your Aadhaar and bank account details on WhatsApp or email hr.careers2026@gmail.com";
+  var REAL="Data Analyst at Bluepeak Analytics (Bengaluru, hybrid). We are a company of 120 people building reporting tools for retail and logistics customers. You will build dashboards, write SQL queries for the finance team and present findings in weekly planning meetings. Requirements: a bachelor's degree in a quantitative field, two years of SQL and Python experience, and clear written communication. Benefits: health insurance, paid leave and a learning budget. Apply on our careers page; shortlisted candidates have two video interviews with the hiring team.";
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  function level(s){return s>=60?["Likely fake","bad"]:s>=35?["Suspicious","ok"]:["Looks real","good"]}
+  function run(){
+    var t=document.getElementById("inp").value,out=document.getElementById("res");out.textContent="";
+    if(t.trim().length<40){out.appendChild(el("p",null,"Paste at least 40 characters, or use a sample button."));return}
+    var spans=[],hits={},hard=false;
+    RULES.forEach(function(r){r.re.lastIndex=0;var m;while((m=r.re.exec(t))){spans.push([m.index,m.index+m[0].length,r]);hits[r.id]=r;if(m[0].length===0)r.re.lastIndex++}});
+    var letters=t.replace(/[^A-Za-z]/g,"");
+    var extra=[];if(t.length<300)extra.push(["Very short posting",.12]);
+    if(letters.length>60&&letters.replace(/[^A-Z]/g,"").length/letters.length>.35)extra.push(["Lots of CAPITAL LETTERS",.12]);
+    var keep=1,list=[];
+    Object.keys(hits).forEach(function(k){var r=hits[k];keep*=1-r.w;if(r.hard)hard=true;list.push([r.label+(r.hard?" (hard)":""),r.w])});
+    extra.forEach(function(e){keep*=1-e[1];list.push(e)});
+    var score=Math.round((1-keep)*100);if(hard)score=Math.max(score,70);
+    var lv=level(score);
+    var b=el("div","big "+lv[1],score+" / 100");out.appendChild(b);out.appendChild(el("p",null,lv[0]+" (rules only)"));
+    var ul=el("ul");list.sort(function(a,b){return b[1]-a[1]});list.forEach(function(f){ul.appendChild(el("li",null,f[0]+" · weight "+f[1]))});
+    if(!list.length)ul.appendChild(el("li",null,"No rule-based red flags found."));out.appendChild(ul);
+    spans.sort(function(a,b){return a[0]-b[0]||(b[1]-b[0])-(a[1]-a[0])});
+    var h=el("div","hlout"),pos=0;
+    spans.forEach(function(s){if(s[0]<pos)return;if(s[0]>pos)h.appendChild(document.createTextNode(t.slice(pos,s[0])));var m=el("mark",null,t.slice(s[0],s[1]));m.title=s[2].label;h.appendChild(m);pos=s[1]});
+    if(pos<t.length)h.appendChild(document.createTextNode(t.slice(pos)));out.appendChild(h);
+  }
+  document.getElementById("go").onclick=run;
+  document.getElementById("sf").onclick=function(){document.getElementById("inp").value=FAKE;run()};
+  document.getElementById("sr").onclick=function(){document.getElementById("inp").value=REAL;run()};
+  var P=document.getElementById("p"),T=document.getElementById("t"),Rr=document.getElementById("r"),H=document.getElementById("h");
+  function blend(){
+    var p=+P.value/100,thr=+T.value/100,r=+Rr.value/100;
+    document.getElementById("po").textContent=P.value;document.getElementById("to").textContent=T.value;document.getElementById("ro").textContent=Rr.value;
+    var m=p<thr?p/(2*thr):.5+.5*(p-thr)/(1-thr),f=.6*m+.4*r;if(H.checked)f=Math.max(f,.7);
+    var s=Math.round(Math.min(1,f)*100),lv=level(s);
+    document.getElementById("bl").textContent="Model score "+m.toFixed(2)+" → final "+s+" / 100 · "+lv[0]+(H.checked?" (hard rule floor applied)":"");
+  }
+  [P,T,Rr,H].forEach(function(e){e.oninput=blend;e.onchange=blend});blend();
+  document.querySelectorAll("pre.cmd").forEach(function(p){p.onclick=function(){try{navigator.clipboard.writeText(p.innerText).then(function(){p.classList.add("copied");setTimeout(function(){p.classList.remove("copied")},1200)})}catch(e){}}});
+  var links=[].slice.call(document.querySelectorAll(".rail a"));
+  if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id)})}})},{rootMargin:"-20% 0px -70% 0px"});document.querySelectorAll("main section[id]").forEach(function(s){io.observe(s)})}
+})();
+</script>
+</body>
+</html>

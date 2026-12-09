@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fake Job Posting Detector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top"><h1>Fake<span>Job</span> Detector</h1><p id="modelinfo">Checking model…</p></header>
+
+<section class="hero">
+  <h2>Is this job offer real?</h2>
+  <p>Paste a job description. Get a Real / Suspicious score and see the red-flag words highlighted.</p>
+</section>
+
+<main class="page">
+  <div class="grid">
+    <section class="card">
+      <h3>Job posting</h3>
+      <label class="sr" for="text">Paste the job description</label>
+      <textarea id="text" rows="14" placeholder="Paste the full job description here (title, requirements, how to apply)…"></textarea>
+      <div class="row">
+        <button id="go" class="btn pri">Analyze</button>
+        <button id="ex-fake" class="btn" type="button">Load fake example</button>
+        <button id="ex-real" class="btn" type="button">Load real example</button>
+        <span id="count" class="muted"></span>
+      </div>
+      <div id="err" class="error" role="alert" hidden></div>
+    </section>
+
+    <section class="card" id="result" aria-live="polite">
+      <div class="empty" id="empty">Your result will appear here.</div>
+      <div id="out" hidden>
+        <div class="gauge" id="gauge"><svg viewBox="0 0 120 120"><circle class="gbg" cx="60" cy="60" r="54"/><circle class="gfg" id="gfg" cx="60" cy="60" r="54" transform="rotate(-90 60 60)"/></svg>
+          <div class="gin"><b id="score">0</b><span>suspicion</span></div></div>
+        <h3 id="verdict" class="verdict"></h3>
+        <p id="mode" class="muted"></p>
+        <h4>Red flags</h4>
+        <ul id="flags" class="flags"></ul>
+        <h4>What to do</h4>
+        <ul id="tips" class="tips"></ul>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" id="hlbox" hidden>
+    <h3>Highlighted text</h3>
+    <p class="muted"><mark class="hl rule">Orange</mark> = rule-based red flag · <mark class="hl ml">Yellow</mark> = words the model links with fake posts. Hover for the reason.</p>
+    <div id="hl" class="hltext"></div>
+  </section>
+
+  <p class="muted note">This tool is an aid, not proof. Always verify the company yourself. Your text is analysed on this server and is not stored.</p>
+</main>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

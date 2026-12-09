@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <h1>Fake<span>Job</span> Detector</h1>
+  <p class="hint">Select the job description on the page, then press the button. Or paste it below.</p>
+  <textarea id="text" rows="5" placeholder="Or paste job text here" aria-label="Job text"></textarea>
+  <button id="go">Check selected text</button>
+  <div id="err" class="err" hidden></div>
+  <div id="out" hidden>
+    <div id="verdict" class="verdict"></div>
+    <ul id="flags"></ul>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

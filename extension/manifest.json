@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Fake Job Detector",
+  "version": "1.0.0",
+  "description": "Select a job description on any page and check if it looks fake.",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["http://localhost:5000/*", "http://127.0.0.1:5000/*"],
+  "action": { "default_popup": "popup.html", "default_title": "Check this job post" }
+}
